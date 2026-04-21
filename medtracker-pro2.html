@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>دفتر الأدوية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>(function(){try{var v=localStorage.getItem('mt_dark'),d=v===null?window.matchMedia('(prefers-color-scheme:dark)').matches:JSON.parse(v);document.documentElement.setAttribute('data-dark',d?'1':'0');}catch(e){}})()</script>
+<style>
+:root{--bg:#eef2f7;--surf:#fff;--surf2:#f4f7fb;--surf3:#e8edf5;--ink:#14213d;--ink2:#3d4a6b;--muted:#8892aa;--brd:rgba(20,33,61,.08);--shd:0 4px 20px rgba(14,21,40,.08);--shd2:0 10px 40px rgba(14,21,40,.14);--grn:#28a968;--grn-l:#d6f2e6;--red:#d94f4f;--red-l:#fce9e9;--ora:#d97b1a;--ora-l:#fdf0df;--r:16px;--rs:11px}
+[data-dark="1"]{--bg:#0b0f18;--surf:#141927;--surf2:#1c2235;--surf3:#222a3e;--ink:#dde3f0;--ink2:#9ba5be;--muted:#5a6480;--brd:rgba(220,230,255,.07);--shd:0 4px 20px rgba(0,0,0,.45);--shd2:0 10px 40px rgba(0,0,0,.6);--grn:#34d980;--grn-l:#062618;--red:#f06060;--red-l:#2a0e0e;--ora:#f0a030;--ora-l:#281800}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+header{background:var(--ink);padding:13px 16px;position:sticky;top:0;z-index:200;transition:background .3s}
+.hinner{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.hlogo h1{font-size:1.08rem;color:#fff;font-weight:900}
+.hlogo p{font-size:.56rem;color:rgba(255,255,255,.38);margin-top:1px;text-transform:uppercase;letter-spacing:.07em}
+.hact{display:flex;gap:6px}
+.ibtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);color:#fff;font-size:.84rem;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.ibtn:hover{background:rgba(255,255,255,.2)}
+.wrap{padding:12px 13px 82px;max-width:520px;margin:0 auto}
+.tab-content{display:none}.tab-content.active{display:block}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:6px 0 max(6px,env(safe-area-inset-bottom));z-index:300;box-shadow:0 -4px 22px rgba(0,0,0,.06)}
+.nb{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;cursor:pointer;color:var(--muted);transition:color .2s;font-family:'Cairo',sans-serif}
+.nb.act{color:var(--ink)}.nb-ico{font-size:1.18rem;line-height:1}.nb-lbl{font-size:.55rem;font-weight:700}
+/* TODAY HEADER */
+.today-hdr{background:linear-gradient(135deg,var(--ink),var(--ink2));border-radius:var(--r);padding:16px 15px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shd2)}
+.th-date{color:rgba(255,255,255,.52);font-size:.66rem}.th-day{color:#fff;font-size:1rem;font-weight:800;margin-top:2px}.th-sub{color:rgba(255,255,255,.58);font-size:.67rem;margin-top:6px}
+.prog-ring{position:relative;width:50px;height:50px;flex-shrink:0}
+.prog-ring svg{transform:rotate(-90deg)}
+circle{fill:none;stroke-width:5}.pr-bg{stroke:rgba(255,255,255,.16)}.pr-fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .55s ease}
+.pr-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:900;color:#fff}
+/* MEDICINE CARD */
+.med-cards{display:flex;flex-direction:column;gap:9px}
+.med-card{background:var(--surf);border-radius:var(--r);padding:0;box-shadow:var(--shd);overflow:hidden;border-right:4px solid var(--mc,#1a8080)}
+.med-card.no-dose{opacity:.42}
+.mc-head{padding:11px 12px 9px;display:flex;align-items:center;gap:9px}
+.mc-ico{font-size:1.55rem;width:34px;text-align:center;flex-shrink:0}
+.mc-inf{flex:1;min-width:0}
+.mc-name{font-size:.85rem;font-weight:800}
+.mc-sched{font-size:.62rem;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-badge{flex-shrink:0;padding:3px 9px;border-radius:20px;font-size:.62rem;font-weight:800;background:color-mix(in srgb,var(--mc,#1a8080) 14%,var(--surf));color:var(--mc,#1a8080)}
+.mc-badge.done{background:var(--grn-l);color:var(--grn)}
+.mc-badge.nodose{background:var(--surf2);color:var(--muted)}
+[data-dark="1"] .mc-badge.done{color:var(--grn)}
+/* DOSE ROWS */
+.dose-rows{border-top:1px solid var(--brd)}
+.dose-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--brd)}
+.dose-row:last-child{border-bottom:none}
+.dr-time{font-size:.68rem;font-weight:700;color:var(--muted);white-space:nowrap;min-width:100px;flex-shrink:0}
+.dr-amt{font-size:.72rem;font-weight:800;color:var(--mc,#1a8080);flex:1}
+.dr-btn{flex-shrink:0;padding:5px 12px;border-radius:50px;border:1.5px solid var(--mc,#1a8080);font-family:'Cairo',sans-serif;font-size:.66rem;font-weight:700;cursor:pointer;transition:all .18s;white-space:nowrap;background:transparent;color:var(--mc,#1a8080)}
+.dr-btn:hover,.dr-btn:active{background:var(--mc,#1a8080);color:#fff}
+.dr-btn.taken{background:var(--grn);border-color:var(--grn);color:#fff;pointer-events:none}
+.dr-btn.skip{background:var(--surf2);border-color:var(--brd);color:var(--muted);cursor:default}
+/* STOCK WARNINGS */
+.stk-warn{border-radius:var(--r);padding:10px 12px;display:flex;align-items:center;gap:8px;margin-top:7px;animation:slideIn .35s ease}
+.stk-warn.warn{background:linear-gradient(135deg,var(--ora),#b86010);color:#fff}
+.stk-warn.crit{background:linear-gradient(135deg,var(--red),#a03030);color:#fff}
+.sw-txt{font-size:.7rem;line-height:1.5}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+/* EMPTY */
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .ei{font-size:2.6rem;display:block;margin-bottom:10px}
+.empty p{font-size:.82rem;line-height:1.75}
+.empty-btn{margin-top:13px;padding:10px 22px;border-radius:50px;background:var(--ink);color:#fff;border:none;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer}
+.stitle{font-size:.6rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:16px 0 8px}
+/* STATS */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.sc{background:var(--surf);border-radius:12px;padding:11px 8px;text-align:center;box-shadow:var(--shd)}
+.sc-n{font-size:1.45rem;font-weight:900;line-height:1}.sc-l{font-size:.57rem;color:var(--muted);margin-top:3px;font-weight:700}
+.sc-n.g{color:var(--grn)}.sc-n.r{color:var(--red)}.sc-n.m{color:var(--muted)}
+/* CALENDAR */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 12px;border-radius:50px;background:var(--surf);border:2px solid var(--brd);font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .2s;color:var(--ink2);white-space:nowrap}
+.chip.act{border-color:var(--mc,#1a8080);background:color-mix(in srgb,var(--mc,#1a8080) 13%,var(--surf));color:var(--mc,#1a8080)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px}
+.mnav button{width:31px;height:31px;border:none;border-radius:50%;background:var(--surf);box-shadow:var(--shd);font-size:.88rem;cursor:pointer;color:var(--ink);display:grid;place-items:center;transition:background .2s}
+.mtitle{font-size:.96rem;font-weight:800}
+.dow-row,.calendar{direction:ltr}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;margin-bottom:3px}
+.dow{font-size:.55rem;font-weight:700;color:var(--muted);padding:3px 0}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dc{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;border:2px solid transparent;user-select:none;transition:transform .12s}
+.dc:active{transform:scale(.83)}
+.dc.empty,.dc.noday{background:transparent;cursor:default;pointer-events:none}.dc.noday{opacity:.13}
+.dc.fut{background:var(--surf);opacity:.4;cursor:default;pointer-events:none}
+.dc.sched{background:color-mix(in srgb,var(--mc,#1a8080) 13%,var(--surf))}
+.dc.tod{border-color:var(--mc,#1a8080)}
+.dc.taken{background:var(--grn)!important;border-color:transparent!important}
+.dc.partial{background:var(--ora-l)!important;border-color:var(--ora)!important}
+.dc.missed{background:var(--red-l)!important;border-color:var(--red)!important}
+.dn{font-weight:800;font-size:.74rem;color:var(--ink)}
+.chk{position:absolute;top:2px;left:2px;font-size:.42rem;color:#fff;opacity:0}
+.dc.taken .dn{color:#fff}.dc.taken .chk{opacity:1}
+.dc.missed .dn{color:var(--red)}.dc.partial .dn{color:var(--ora)}
+/* WEEK LIST */
+.wlist{display:flex;flex-direction:column;gap:6px}
+.wi{background:var(--surf);border-radius:12px;padding:0;box-shadow:var(--shd);overflow:hidden}
+.wi-head{display:flex;align-items:center;gap:9px;padding:10px 12px}
+.wi-dot{width:8px;height:8px;border-radius:50%;background:var(--mc,#1a8080);flex-shrink:0}
+.wi-date{flex:1}.wi-date strong{font-size:.79rem;font-weight:700}.wi-date span{display:block;font-size:.61rem;color:var(--muted);margin-top:1px}
+.wi-status{font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.wi-status.tk{background:var(--grn-l);color:var(--grn)}.wi-status.pt{background:var(--ora-l);color:var(--ora)}
+.wi-status.ft{background:var(--surf2);color:var(--muted)}.wi-status.nd{background:var(--surf2);color:var(--muted);font-size:.57rem}
+[data-dark="1"] .wi-status.tk{color:var(--grn)}[data-dark="1"] .wi-status.pt{color:var(--ora)}
+.wi-doses{border-top:1px solid var(--brd)}
+.wi-dose-row{display:flex;align-items:center;gap:7px;padding:6px 12px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .15s}
+.wi-dose-row:last-child{border-bottom:none}
+.wi-dose-row.taken{background:color-mix(in srgb,var(--grn) 8%,var(--surf))}
+.wi-dose-row:active{background:var(--surf2)}
+.wi-dt{font-size:.65rem;color:var(--muted);min-width:95px;flex-shrink:0}
+.wi-da{font-size:.7rem;font-weight:800;color:var(--mc,#1a8080);flex:1}
+.wi-dc{font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap}
+.wi-dc.t{background:var(--grn-l);color:var(--grn)}.wi-dc.f{background:var(--surf2);color:var(--muted)}
+[data-dark="1"] .wi-dc.t{color:var(--grn)}
+/* MANAGE */
+.mng-card{background:var(--surf);border-radius:var(--r);padding:12px;box-shadow:var(--shd);display:flex;align-items:center;gap:10px;border-right:4px solid var(--mc,#1a8080);margin-bottom:8px}
+.mng-ico{font-size:1.48rem;width:34px;text-align:center;flex-shrink:0}
+.mng-inf{flex:1;min-width:0}.mng-name{font-size:.84rem;font-weight:800}.mng-sub{font-size:.61rem;color:var(--muted);margin-top:1px}
+.mng-act{display:flex;gap:5px;flex-shrink:0}
+.ebt{width:30px;height:30px;border:none;border-radius:8px;cursor:pointer;font-size:.78rem;display:grid;place-items:center;transition:background .2s}
+.ebt.edit{background:var(--surf2);color:var(--ink2)}.ebt.del{background:var(--red-l);color:var(--red)}
+.add-fab{width:100%;padding:13px;border-radius:var(--r);background:var(--ink);color:#fff;border:none;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-bottom:13px;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .2s}
+.add-fab:hover{opacity:.88}
+.settings-sec{background:var(--surf);border-radius:var(--r);padding:4px 13px;box-shadow:var(--shd)}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--brd)}.trow:last-child{border-bottom:none}
+.tlbl h3{font-size:.81rem;font-weight:700}.tlbl p{font-size:.64rem;color:var(--muted);margin-top:1px}
+.sw{position:relative;width:42px;height:23px;flex-shrink:0;cursor:pointer}
+.sw input{display:none}.sw-t{position:absolute;inset:0;border-radius:12px;background:var(--brd);transition:background .3s}
+.sw input:checked+.sw-t{background:var(--grn)}
+.sw-k{position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:left .25s;pointer-events:none}
+.sw input:checked+.sw-t+.sw-k{left:21.5px}
+/* OVERLAY SHEET */
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.56);display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--surf);border-radius:22px 22px 0 0;padding:18px 15px 40px;width:100%;max-width:520px;transform:translateY(100%);transition:transform .38s cubic-bezier(.34,1.1,.64,1);max-height:92vh;overflow-y:auto}
+.overlay.open .sheet{transform:translateY(0)}
+.shandle{width:36px;height:3px;border-radius:10px;background:var(--brd);margin:0 auto 15px}
+.sh-title{font-size:.97rem;font-weight:800;margin-bottom:14px}
+.frow{margin-bottom:12px}
+.flbl{display:block;font-size:.64rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.finp{width:100%;padding:9px 12px;background:var(--surf2);border:1.5px solid var(--brd);border-radius:var(--rs);color:var(--ink);font-family:'Cairo',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.finp:focus{border-color:#1a8080}
+select.finp{appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238892aa'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center;padding-left:28px}
+textarea.finp{resize:none;height:60px;font-size:.77rem;line-height:1.5}
+.icon-grid{display:flex;flex-wrap:wrap;gap:6px}
+.ic-opt{font-size:1.28rem;width:36px;height:36px;border-radius:9px;background:var(--surf2);border:2px solid transparent;cursor:pointer;display:grid;place-items:center;transition:all .14s}
+.ic-opt.sel{border-color:var(--ink);background:var(--surf3)}
+.col-grid{display:flex;gap:8px;flex-wrap:wrap}
+.co-opt{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .14s;flex-shrink:0}
+.co-opt.sel{border-color:var(--ink);transform:scale(1.22)}
+.stype-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.st-tab{flex:1;min-width:calc(50% - 3px);padding:7px 4px;border-radius:var(--rs);background:var(--surf2);border:1.5px solid var(--brd);font-family:'Cairo',sans-serif;font-size:.68rem;font-weight:700;cursor:pointer;color:var(--ink2);text-align:center;transition:all .18s}
+.st-tab.act{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* DOSE ENTRY LIST (form) */
+.de-list{display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
+.de-row{background:var(--surf2);border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:7px}
+.de-num{font-size:.65rem;font-weight:800;color:var(--muted);flex-shrink:0;min-width:24px}
+.de-inp{width:80px;padding:5px 8px;background:var(--surf);border:1.5px solid var(--brd);border-radius:7px;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;color:var(--ink);outline:none;direction:ltr;text-align:center;transition:border-color .2s;flex-shrink:0}
+.de-inp:focus{border-color:#1a8080}
+.de-sel{flex:1;padding:5px 8px;padding-left:22px;background:var(--surf);border:1.5px solid var(--brd);border-radius:7px;font-family:'Cairo',sans-serif;font-size:.68rem;font-weight:700;color:var(--ink);outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238892aa'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 6px center;transition:border-color .2s;min-width:0}
+.de-sel:focus{border-color:#1a8080}
+.de-del{width:24px;height:24px;border-radius:6px;background:var(--red-l);border:none;color:var(--red);cursor:pointer;font-size:.74rem;display:grid;place-items:center;flex-shrink:0}
+.btn-de-add{width:100%;padding:8px;border-radius:var(--rs);background:transparent;border:1.5px dashed var(--brd);font-family:'Cairo',sans-serif;font-size:.73rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:4px;transition:all .2s}
+.btn-de-add:hover{border-color:var(--ink);color:var(--ink)}
+/* CYCLE ITEMS */
+.wd-row{display:flex;gap:4px;direction:ltr;margin-top:5px}
+.wd-btn{flex:1;height:32px;border-radius:8px;background:var(--surf2);border:1.5px solid var(--brd);font-family:'Cairo',sans-serif;font-size:.64rem;font-weight:700;cursor:pointer;color:var(--ink2);display:grid;place-items:center;transition:all .18s}
+.wd-btn.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ci-list{display:flex;flex-direction:column;gap:6px;margin-bottom:7px}
+.ci-row{display:flex;align-items:center;gap:7px;background:var(--surf2);border-radius:10px;padding:7px 10px}
+.ci-lbl{font-size:.66rem;font-weight:700;color:var(--muted);flex-shrink:0;min-width:40px}
+.ci-inp{flex:1;padding:5px 8px;background:var(--surf);border:1.5px solid var(--brd);border-radius:7px;font-family:'Cairo',sans-serif;font-size:.79rem;font-weight:700;color:var(--ink);outline:none;direction:ltr;text-align:center;transition:border-color .2s}
+.ci-inp:focus{border-color:#1a8080}
+.ci-del{width:24px;height:24px;border-radius:6px;background:var(--red-l);border:none;color:var(--red);cursor:pointer;font-size:.74rem;display:grid;place-items:center;flex-shrink:0}
+.btn-ci-add{width:100%;padding:8px;border-radius:var(--rs);background:transparent;border:1.5px dashed var(--brd);font-family:'Cairo',sans-serif;font-size:.73rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:4px;transition:all .2s}
+.btn-ci-add:hover{border-color:var(--ink);color:var(--ink)}
+/* BUTTONS */
+.btn-p{width:100%;padding:12px;border-radius:var(--rs);background:var(--ink);color:#fff;border:none;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity .2s}
+.btn-p:hover{opacity:.88}
+.btn-g{width:100%;padding:10px;border-radius:var(--rs);background:transparent;color:var(--muted);border:1.5px solid var(--brd);font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;margin-top:6px}
+.btn-r{width:100%;padding:10px;border-radius:var(--rs);background:var(--red-l);color:var(--red);border:none;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:6px}
+/* PIN */
+.pin-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:background .3s}
+.ps-ico{font-size:2.8rem;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.ps-title{font-size:1.12rem;font-weight:900;color:var(--ink)}.ps-sub{font-size:.7rem;color:var(--muted);margin-top:-12px}
+.ps-dots{display:flex;gap:12px}
+.ps-dot{width:13px;height:13px;border-radius:50%;background:var(--brd);border:2px solid var(--muted);transition:all .2s}
+.ps-dot.fill{background:#1a8080;border-color:#1a8080}.ps-dot.err{background:var(--red);border-color:var(--red);animation:shake .3s}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:218px;width:100%;direction:ltr}
+.pk{height:57px;border-radius:13px;background:var(--surf);box-shadow:var(--shd);border:none;font-family:'Cairo',sans-serif;font-size:1.14rem;font-weight:700;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .1s,background .15s}
+.pk:active{transform:scale(.89);background:rgba(26,128,128,.1)}
+.pk.del{font-size:.86rem;color:var(--muted)}.pk.emp{background:transparent;box-shadow:none;cursor:default;pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pin-setup{margin-top:9px;padding:12px;background:var(--surf2);border-radius:var(--rs)}
+.pdigits{display:flex;gap:8px;justify-content:center;direction:ltr;margin-top:7px}
+.pdig{width:47px;height:52px;background:var(--surf);border:2px solid var(--brd);border-radius:11px;text-align:center;font-family:'Cairo',sans-serif;font-size:1.2rem;font-weight:800;color:var(--ink);outline:none;direction:ltr;transition:border-color .2s}
+.pdig:focus{border-color:#1a8080}
+/* CONFIRM */
+.conf-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+.conf-ov.open{display:flex}
+.conf-box{background:var(--surf);border-radius:20px;padding:22px 18px;max-width:285px;width:100%;text-align:center;box-shadow:var(--shd2);animation:popIn .2s ease}
+@keyframes popIn{from{transform:scale(.87);opacity:0}to{transform:scale(1);opacity:1}}
+.cico{font-size:2rem;margin-bottom:8px}.conf-box h3{font-size:.92rem;font-weight:800;margin-bottom:5px}.conf-box p{font-size:.75rem;color:var(--muted);line-height:1.65}
+.cact{display:flex;gap:8px;margin-top:13px}
+.cact button{flex:1;padding:10px;border-radius:10px;border:none;font-family:'Cairo',sans-serif;font-size:.81rem;font-weight:700;cursor:pointer}
+.cyes{background:var(--red);color:#fff}.cno{background:var(--surf2);color:var(--ink);border:1px solid var(--brd)!important}
+.pill-fly{position:fixed;font-size:1.5rem;pointer-events:none;z-index:800;animation:flyUp 1.6s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes flyUp{0%{transform:translateY(0) scale(1);opacity:1}55%{transform:translateY(-140px) scale(1.3) rotate(160deg);opacity:.9}100%{transform:translateY(-280px) scale(.3) rotate(360deg);opacity:0}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;border-radius:40px;padding:10px 20px;font-size:.76rem;font-weight:700;transition:transform .32s cubic-bezier(.34,1.56,.64,1);z-index:700;white-space:nowrap;pointer-events:none;box-shadow:var(--shd2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:360px){.dn{font-size:.67rem}.mc-name,.mng-name{font-size:.79rem}}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- PIN -->
+<div id="pinScreen" class="pin-screen">
+  <div class="ps-ico">💊</div>
+  <div class="ps-title">دفتر الأدوية</div>
+  <div class="ps-sub">أدخل رمز المرور</div>
+  <div class="ps-dots">
+    <div class="ps-dot" id="pd0"></div><div class="ps-dot" id="pd1"></div>
+    <div class="ps-dot" id="pd2"></div><div class="ps-dot" id="pd3"></div>
+  </div>
+  <div class="pinpad">
+    <button class="pk" onclick="pinIn('1')">1</button><button class="pk" onclick="pinIn('2')">2</button><button class="pk" onclick="pinIn('3')">3</button>
+    <button class="pk" onclick="pinIn('4')">4</button><button class="pk" onclick="pinIn('5')">5</button><button class="pk" onclick="pinIn('6')">6</button>
+    <button class="pk" onclick="pinIn('7')">7</button><button class="pk" onclick="pinIn('8')">8</button><button class="pk" onclick="pinIn('9')">9</button>
+    <button class="pk emp"></button><button class="pk" onclick="pinIn('0')">0</button><button class="pk del" onclick="pinDel()">&#x232B;</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="mainApp" style="display:none">
+<header>
+  <div class="hinner">
+    <div class="hlogo"><h1>&#x1F48A; دفتر الأدوية</h1><p>متابعة العلاج اليومي</p></div>
+    <div class="hact"><button class="ibtn" id="themeBtn" onclick="toggleDark()">&#x1F319;</button></div>
+  </div>
+</header>
+
+<!-- TAB HOME -->
+<div id="tabHome" class="tab-content active">
+  <div class="wrap">
+    <div class="today-hdr">
+      <div>
+        <div class="th-date" id="todayDate"></div>
+        <div class="th-day" id="todayDay"></div>
+        <div class="th-sub" id="todaySub"></div>
+      </div>
+      <div class="prog-ring">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+          <circle class="pr-bg" cx="25" cy="25" r="21"/>
+          <circle class="pr-fg" id="progCircle" cx="25" cy="25" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/>
+        </svg>
+        <div class="pr-txt" id="progTxt">0%</div>
+      </div>
+    </div>
+    <div class="med-cards" id="homeCards"></div>
+  </div>
+</div>
+
+<!-- TAB CALENDAR -->
+<div id="tabCal" class="tab-content">
+  <div class="wrap">
+    <div class="chips" id="calChips"></div>
+    <div id="calContent"><div class="empty"><span class="ei">&#x1F4C5;</span><p>اختر دواءً لعرض تقويمه</p></div></div>
+  </div>
+</div>
+
+<!-- TAB MANAGE -->
+<div id="tabMng" class="tab-content">
+  <div class="wrap">
+    <button class="add-fab" onclick="openAddMed()">&#x2795; إضافة دواء جديد</button>
+    <div id="mngList"></div>
+    <div class="stitle">الإعدادات</div>
+    <div class="settings-sec">
+      <div class="trow">
+        <div class="tlbl"><h3>&#x1F319; الوضع الليلي</h3><p>تغيير مظهر التطبيق</p></div>
+        <label class="sw"><input type="checkbox" id="darkT" onchange="applyDark(this.checked);gs_ss('mt_dark',this.checked)"><div class="sw-t"></div><div class="sw-k"></div></label>
+      </div>
+      <div class="trow">
+        <div class="tlbl"><h3>&#x1F512; حماية بـ PIN</h3><p>قفل التطبيق عند الفتح</p></div>
+        <label class="sw"><input type="checkbox" id="pinT" onchange="handlePinToggle()"><div class="sw-t"></div><div class="sw-k"></div></label>
+      </div>
+      <div class="pin-setup" id="pinSetup" style="display:none">
+        <span class="flbl">كود PIN جديد (4 أرقام)</span>
+        <div class="pdigits">
+          <input type="password" inputmode="numeric" maxlength="1" class="pdig" id="pd_0">
+          <input type="password" inputmode="numeric" maxlength="1" class="pdig" id="pd_1">
+          <input type="password" inputmode="numeric" maxlength="1" class="pdig" id="pd_2">
+          <input type="password" inputmode="numeric" maxlength="1" class="pdig" id="pd_3">
+        </div>
+        <button class="btn-p" style="margin-top:10px" onclick="savePin()">&#x1F512; حفظ كود PIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="nb act" id="nb0" onclick="showTab(0)"><span class="nb-ico">&#x1F3E0;</span><span class="nb-lbl">اليوم</span></button>
+  <button class="nb" id="nb1" onclick="showTab(1)"><span class="nb-ico">&#x1F4C5;</span><span class="nb-lbl">التقويم</span></button>
+  <button class="nb" id="nb2" onclick="showTab(2)"><span class="nb-ico">&#x1F48A;</span><span class="nb-lbl">الأدوية</span></button>
+</nav>
+</div>
+
+<!-- MEDICINE SHEET -->
+<div class="overlay" id="medOv" onclick="if(event.target===this)closeMedSheet()">
+  <div class="sheet">
+    <div class="shandle"></div>
+    <div class="sh-title" id="medSheetTitle">إضافة دواء جديد</div>
+    <div class="frow"><label class="flbl">الأيقونة</label><div class="icon-grid" id="iconGrid"></div></div>
+    <div class="frow"><label class="flbl">اللون</label><div class="col-grid" id="colorGrid"></div></div>
+    <div class="frow"><label class="flbl">اسم الدواء *</label><input type="text" class="finp" id="fName" placeholder="مثال: باراسيتامول"></div>
+    <div class="frow">
+      <label class="flbl">وحدة الجرعة</label>
+      <select class="finp" id="fUnit">
+        <option value="mg">mg — ملليغرام</option>
+        <option value="µg">µg — ميكروغرام</option>
+        <option value="ml">ml — ملليلتر</option>
+        <option value="قرص">قرص</option>
+        <option value="كبسولة">كبسولة</option>
+        <option value="نقطة">نقطة</option>
+      </select>
+    </div>
+    <!-- SCHEDULE TYPE -->
+    <div class="frow">
+      <label class="flbl">نوع الجدول</label>
+      <div class="stype-tabs">
+        <button class="st-tab act" id="stab0" onclick="setSchedType('daily')">&#x1F4C6; يومياً</button>
+        <button class="st-tab" id="stab1" onclick="setSchedType('cycle')">&#x1F504; دورة متكررة</button>
+        <button class="st-tab" id="stab2" onclick="setSchedType('weekdays')">&#x1F4C5; أيام محددة</button>
+        <button class="st-tab" id="stab3" onclick="setSchedType('interval')">&#x23F1; كل N أيام</button>
+      </div>
+
+      <!-- DAILY -->
+      <div id="sched-daily">
+        <label class="flbl">جرعات اليوم (يمكن إضافة أكثر من جرعة بأوقات مختلفة)</label>
+        <div class="de-list" id="deListDaily"></div>
+        <button class="btn-de-add" onclick="addDoseEntry('daily')">&#xFF0B; إضافة جرعة أخرى</button>
+      </div>
+
+      <!-- CYCLE -->
+      <div id="sched-cycle" style="display:none">
+        <div style="margin-bottom:9px"><label class="flbl">تاريخ بداية الدورة</label><input type="date" class="finp" id="fCycleStart"></div>
+        <label class="flbl">مقدار كل يوم في الدورة</label>
+        <div class="ci-list" id="ciList"></div>
+        <button class="btn-ci-add" onclick="addCycleItem()">&#xFF0B; إضافة يوم</button>
+        <div style="margin-top:10px"><label class="flbl">وقت التناول اليومي</label><select class="finp" id="fCycleTime"><option value="0">🌅 7:00 صباحاً (قبل الأكل)</option><option value="1">☀️ 8:00 صباحاً (بعد الأكل)</option><option value="2">🌞 13:00 الظهيرة</option><option value="3">🌆 18:00 المساء</option><option value="4">🌙 22:00 قبل النوم</option></select></div>
+      </div>
+
+      <!-- WEEKDAYS -->
+      <div id="sched-weekdays" style="display:none">
+        <label class="flbl">أيام التناول</label>
+        <div class="wd-row" id="wdRow">
+          <button class="wd-btn" data-d="0" onclick="toggleWd(this)">أح</button>
+          <button class="wd-btn" data-d="1" onclick="toggleWd(this)">إث</button>
+          <button class="wd-btn" data-d="2" onclick="toggleWd(this)">ثل</button>
+          <button class="wd-btn" data-d="3" onclick="toggleWd(this)">أر</button>
+          <button class="wd-btn" data-d="4" onclick="toggleWd(this)">خم</button>
+          <button class="wd-btn" data-d="5" onclick="toggleWd(this)">جم</button>
+          <button class="wd-btn" data-d="6" onclick="toggleWd(this)">سب</button>
+        </div>
+        <div style="margin-top:10px">
+          <label class="flbl">جرعات أيام التناول</label>
+          <div class="de-list" id="deListWd"></div>
+          <button class="btn-de-add" onclick="addDoseEntry('wd')">&#xFF0B; إضافة جرعة أخرى</button>
+        </div>
+      </div>
+
+      <!-- INTERVAL -->
+      <div id="sched-interval" style="display:none">
+        <div style="margin-bottom:8px"><label class="flbl">كل كم يوم؟</label><input type="number" class="finp" id="fIntDays" min="2" max="30" placeholder="مثال: 2"></div>
+        <div style="margin-bottom:8px"><label class="flbl">تاريخ البداية</label><input type="date" class="finp" id="fIntStart"></div>
+        <label class="flbl">جرعات كل مرة</label>
+        <div class="de-list" id="deListInt"></div>
+        <button class="btn-de-add" onclick="addDoseEntry('int')">&#xFF0B; إضافة جرعة أخرى</button>
+      </div>
+    </div>
+
+    <div class="frow"><label class="flbl">تعليمات خاصة (اختياري)</label><textarea class="finp" id="fInstr" placeholder="مثال: على معدة فارغة، بعد الأكل..."></textarea></div>
+    <div class="frow"><label class="flbl">المخزون الحالي — عدد الأقراص (اختياري)</label><input type="number" class="finp" id="fStock" min="0" placeholder="اتركه فارغاً لتجاهل المخزون"></div>
+    <div class="frow"><label class="flbl">الإجمالي في العلبة</label><input type="number" class="finp" id="fStockTot" min="1" placeholder="مثال: 30" value="30"></div>
+    <button class="btn-p" onclick="saveMed()">&#x1F4BE; حفظ الدواء</button>
+    <button class="btn-r" id="deleteMedBtn" onclick="deleteMedConfirm()" style="display:none">&#x1F5D1; حذف هذا الدواء</button>
+    <button class="btn-g" onclick="closeMedSheet()">إلغاء</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="conf-ov" id="confOv" onclick="if(event.target===this)closeConf()">
+  <div class="conf-box">
+    <div class="cico" id="confIco">⚠️</div>
+    <h3 id="confTitle">تأكيد</h3>
+    <p id="confMsg">هل أنت متأكد؟</p>
+    <div class="cact">
+      <button class="cyes" id="confYesBtn" onclick="confirmYes()">تأكيد</button>
+      <button class="cno" onclick="closeConf()">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ Storage ══ */
+function gs_get(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function gs_ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ══ Constants ══ */
+var ICONS=['💊','💉','🧴','🩺','🦋','🌿','❤️','💛','💙','🔴','🟢','⚕️','🌡️','🧠','🫀','🫁'];
+var COLORS=[{c:'#1a8080'},{c:'#6b4fa0'},{c:'#2563eb'},{c:'#28a968'},{c:'#d94f4f'},{c:'#d97b1a'},{c:'#db2777'},{c:'#475569'}];
+var DAYS_SHORT=['أح','إث','ثل','أر','خم','جم','سب'];
+var DAYS_FULL=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var TIME_OPTS=['🌅 7:00 ص (قبل الأكل)','☀️ 8:00 ص (بعد الأكل)','🌞 13:00 ظهراً','🌆 18:00 مساءً','🌙 22:00 ليلاً'];
+var TIME_SHORT=['🌅 7:00 ص','☀️ 8:00 ص','🌞 13:00','🌆 18:00','🌙 22:00'];
+
+/* ══ Date utils ══ */
+function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function dk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+var TODAY=sod(new Date());
+
+/* ══ Data ══ */
+function getMeds(){return gs_get('mt_meds',[]);}
+function saveMeds(a){gs_ss('mt_meds',a);}
+function getLog(){return gs_get('mt_log',{});}
+function saveLog(l){gs_ss('mt_log',l);}
+
+/* ══ Per-dose log ══
+   key = medId + '_' + YYYY-MM-DD + '_' + doseIndex
+*/
+function lk(medId,date,di){return medId+'_'+dk(date)+'_'+di;}
+function isDoseLogged(medId,date,di){return !!getLog()[lk(medId,date,di)];}
+function toggleDoseLog(medId,date,di,dosesArr){
+  var log=getLog(),k=lk(medId,date,di),taking=!log[k];
+  if(taking){log[k]=true;}else{delete log[k];}
+  saveLog(log);
+  // update stock
+  var meds=getMeds(),idx=meds.findIndex(function(m){return m.id===medId;});
+  if(idx>=0&&meds[idx].stock!=null){
+    meds[idx].stock=Math.max(0,(parseInt(meds[idx].stock)||0)+(taking?-1:1));
+    saveMeds(meds);
+  }
+  return taking;
+}
+function countTaken(medId,date,n){
+  var c=0;for(var i=0;i<n;i++){if(isDoseLogged(medId,date,i))c++;}return c;
+}
+
+/* ══ Schedule ══ */
+function isDoseDay(med,date){
+  var s=med.schedType;
+  if(s==='daily'||s==='cycle')return true;
+  if(s==='weekdays')return (med.weekdays||[]).indexOf(date.getDay())>=0;
+  if(s==='interval'){
+    if(!med.intervalStart)return false;
+    var diff=Math.round((sod(date)-sod(new Date(med.intervalStart)))/86400000);
+    return diff>=0&&diff%(med.intervalDays||2)===0;
+  }
+  return false;
+}
+
+/* Returns array of {amount, timeIdx} for this day, or [] if no dose */
+function getDayDoses(med,date){
+  if(!isDoseDay(med,date))return[];
+  if(med.schedType==='cycle'){
+    var cd=med.cycleDoses||[];if(!cd.length)return[];
+    var diff=Math.round((sod(date)-sod(new Date(med.cycleStart||dk(TODAY))))/86400000);
+    var amt=cd[((diff%cd.length)+cd.length)%cd.length];
+    return [{amount:amt,timeIdx:med.cycleTimeIdx||0}];
+  }
+  // daily / weekdays / interval all use dailyDoses array
+  return med.dailyDoses||[{amount:med.dose||0,timeIdx:med.timeIdx||0}];
+}
+
+function schedLabel(med){
+  var s=med.schedType,dd=med.dailyDoses||[];
+  if(s==='daily'){
+    if(dd.length>1)return 'يومياً — '+dd.length+' جرعات في اليوم';
+    return 'يومياً — '+(dd[0]?dd[0].amount:med.dose||0)+' '+med.unit;
+  }
+  if(s==='cycle')return 'دورة '+(med.cycleDoses||[]).length+' أيام';
+  if(s==='weekdays'){
+    var days=(med.weekdays||[]).map(function(d){return DAYS_SHORT[d];}).join('،');
+    return days+(dd.length>1?' — '+dd.length+' جرعات':'');
+  }
+  if(s==='interval')return 'كل '+(med.intervalDays||2)+' أيام'+(dd.length>1?' — '+dd.length+' جرعات':'');
+  return '';
+}
+
+/* ══ App state ══ */
+var currentTab=0,calMedId=null,viewYear=TODAY.getFullYear(),viewMonth=TODAY.getMonth();
+var editMedId=null,formIconSel=0,formColorSel=0,formSchedType='daily';
+var formWeekdays=[1,2,3,4,5],formCycleDoses=[100,75];
+var formDailyDoses=[{amount:0,timeIdx:0}]; // for daily/wd/interval
+
+/* ══ Tabs ══ */
+function showTab(n){
+  ['tabHome','tabCal','tabMng'].forEach(function(id,i){document.getElementById(id).classList.toggle('active',i===n);});
+  [0,1,2].forEach(function(i){document.getElementById('nb'+i).classList.toggle('act',i===n);});
+  currentTab=n;
+  if(n===0)renderHome();if(n===1)renderCalTab();if(n===2)renderManage();
+}
+
+/* ══ HOME ══ */
+function renderHome(){
+  TODAY=sod(new Date());
+  document.getElementById('todayDate').textContent=TODAY.toLocaleDateString('ar-DZ',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('todayDay').textContent=DAYS_FULL[TODAY.getDay()];
+  var meds=getMeds();
+  var totalDoses=0,takenDoses=0;
+  meds.forEach(function(m){
+    var doses=getDayDoses(m,TODAY);
+    totalDoses+=doses.length;
+    takenDoses+=countTaken(m.id,TODAY,doses.length);
+  });
+  var pct=totalDoses?Math.round(takenDoses/totalDoses*100):0;
+  var circ=2*Math.PI*21;
+  document.getElementById('progCircle').style.strokeDashoffset=circ-(pct/100)*circ;
+  document.getElementById('progTxt').textContent=pct+'%';
+  document.getElementById('todaySub').textContent=takenDoses+' / '+totalDoses+' جرعة تم تناولها';
+  var cont=document.getElementById('homeCards');cont.innerHTML='';
+  if(!meds.length){
+    cont.innerHTML='<div class="empty"><span class="ei">💊</span><p>لم تضف أي دواء بعد.<br>ابدأ بإضافة دوائك الأول!</p><button class="empty-btn" onclick="showTab(2)">إضافة دواء ➜</button></div>';
+    return;
+  }
+  meds.forEach(function(med){
+    var doses=getDayDoses(med,TODAY),noDay=!doses.length,n=doses.length;
+    var tc=noDay?0:countTaken(med.id,TODAY,n);
+    var col=COLORS[med.colorIdx||0];
+    var card=document.createElement('div');
+    card.className='med-card'+(noDay?' no-dose':'');
+    card.style.setProperty('--mc',col.c);
+    var badgeCls,badgeTxt;
+    if(noDay){badgeCls='mc-badge nodose';badgeTxt='لا جرعة';}
+    else if(tc===n){badgeCls='mc-badge done';badgeTxt='✓ اكتمل';}
+    else{badgeCls='mc-badge';badgeTxt=tc+'/'+n+' جرعات';}
+    var headHtml='<div class="mc-head"><div class="mc-ico">'+med.icon+'</div><div class="mc-inf"><div class="mc-name">'+med.name+'</div><div class="mc-sched">'+schedLabel(med)+(med.instructions?' — '+med.instructions:'')+'</div></div><span class="'+badgeCls+'">'+badgeTxt+'</span></div>';
+    var rowsHtml='';
+    if(!noDay){
+      rowsHtml='<div class="dose-rows">';
+      doses.forEach(function(dose,i){
+        var logged=isDoseLogged(med.id,TODAY,i);
+        rowsHtml+='<div class="dose-row">'+
+          '<span class="dr-time">'+TIME_SHORT[dose.timeIdx]+'</span>'+
+          '<span class="dr-amt">'+dose.amount+' '+med.unit+'</span>'+
+          '<button class="dr-btn'+(logged?' taken':'')+(tc===n&&!logged?' skip':'')+'" data-mid="'+med.id+'" data-di="'+i+'">'+
+            (logged?'✓ تم':'سجّل')+
+          '</button></div>';
+      });
+      rowsHtml+='</div>';
+    }
+    card.innerHTML=headHtml+rowsHtml;
+    // attach click listeners
+    if(!noDay){
+      card.querySelectorAll('.dr-btn:not(.taken):not(.skip)').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var mid=this.getAttribute('data-mid'),di=parseInt(this.getAttribute('data-di'));
+          var d=getDayDoses(getMeds().find(function(m){return m.id===mid;}),TODAY);
+          animPills(this);
+          toggleDoseLog(mid,TODAY,di,d);
+          showToast('✅ تم تسجيل جرعة '+med.name+' 💊');
+          renderHome();
+        });
+      });
+    }
+    cont.appendChild(card);
+    // stock warning
+    if(med.stock!=null){
+      var s=parseInt(med.stock)||0;
+      if(s<=7){var w=document.createElement('div');w.className='stk-warn crit';w.innerHTML='<span style="font-size:1.1rem">⚠️</span><div class="sw-txt"><strong>مخزون '+med.name+' حرج!</strong> تبقّى '+s+' وحدة — جدّد فوراً.</div>';cont.appendChild(w);}
+      else if(s<=15){var w=document.createElement('div');w.className='stk-warn warn';w.innerHTML='<span style="font-size:1.1rem">📦</span><div class="sw-txt"><strong>'+med.name+':</strong> تبقّى '+s+' وحدة — يرجى التجديد.</div>';cont.appendChild(w);}
+    }
+  });
+}
+
+/* ══ CALENDAR ══ */
+function renderCalTab(){
+  var meds=getMeds(),chips=document.getElementById('calChips');chips.innerHTML='';
+  if(!meds.length){document.getElementById('calContent').innerHTML='<div class="empty"><span class="ei">💊</span><p>أضف أدويتك أولاً</p></div>';return;}
+  var ids=meds.map(function(m){return m.id;});
+  if(!calMedId||ids.indexOf(calMedId)<0)calMedId=meds[0].id;
+  meds.forEach(function(med){
+    var col=COLORS[med.colorIdx||0],chip=document.createElement('button');
+    chip.className='chip'+(med.id===calMedId?' act':'');
+    chip.style.setProperty('--mc',col.c);chip.innerHTML=med.icon+' '+med.name;
+    chip.onclick=(function(id){return function(){calMedId=id;renderCalTab();};})(med.id);
+    chips.appendChild(chip);
+  });
+  var med=meds.find(function(m){return m.id===calMedId;});
+  if(med)renderCalFor(med);
+}
+function renderCalFor(med){
+  var col=COLORS[med.colorIdx||0];
+  document.getElementById('calContent').innerHTML=
+    '<div class="mnav"><button onclick="prevMonth()">&#x2190;</button><span class="mtitle" id="monthTitle"></span><button onclick="nextMonth()">&#x2192;</button></div>'+
+    '<div class="stats3"><div class="sc"><div class="sc-n g" id="sT">0</div><div class="sc-l">✓ مكتمل</div></div><div class="sc"><div class="sc-n r" id="sM">0</div><div class="sc-l">&#xD7; لم يُتناول</div></div><div class="sc"><div class="sc-n m" id="sF">0</div><div class="sc-l">&#x25F7; قادم</div></div></div>'+
+    '<div class="dow-row"><div class="dow">إث</div><div class="dow">ثل</div><div class="dow">أر</div><div class="dow">خم</div><div class="dow">جم</div><div class="dow">سب</div><div class="dow">أح</div></div>'+
+    '<div class="calendar" id="calGrid"></div>'+
+    '<div class="stitle">الأيام السبعة القادمة</div>'+
+    '<div class="wlist" id="weekList"></div>';
+  fillCalGrid(med,col);fillWeekList(med,col);
+}
+function fillCalGrid(med,col){
+  var grid=document.getElementById('calGrid');if(!grid)return;
+  grid.style.setProperty('--mc',col.c);grid.innerHTML='';
+  if(document.getElementById('monthTitle'))document.getElementById('monthTitle').textContent=AR_M[viewMonth]+' '+viewYear;
+  var first=new Date(viewYear,viewMonth,1),off=(first.getDay()+6)%7,days=new Date(viewYear,viewMonth+1,0).getDate();
+  for(var i=0;i<off;i++){var e=document.createElement('div');e.className='dc empty';grid.appendChild(e);}
+  var tc=0,mc=0,fc=0;
+  for(var d=1;d<=days;d++){
+    var date=new Date(viewYear,viewMonth,d);
+    var isToday=dk(date)===dk(TODAY),isPast=date<TODAY,isFut=date>TODAY;
+    var doses=getDayDoses(med,date),n=doses.length,isDay=n>0;
+    var taken=isDay?countTaken(med.id,date,n):0;
+    var cell=document.createElement('div'),cls=['dc'];
+    if(!isDay){cls.push('noday');}
+    else if(isFut){cls.push('fut');fc++;}
+    else{
+      cls.push('sched');if(isToday)cls.push('tod');
+      if(taken===n){cls.push('taken');tc++;}
+      else if(taken>0){cls.push('partial');}
+      else if(isPast){cls.push('missed');mc++;}
+    }
+    cell.className=cls.join(' ');
+    cell.innerHTML='<span class="dn">'+d+'</span><span class="chk">✓</span>';
+    if(isDay&&!isFut){
+      (function(dt,mRef,cRef,dn){
+        cell.addEventListener('click',function(){
+          var cur=countTaken(mRef.id,dt,dn);
+          if(cur===dn){
+            showConf('↩️','إلغاء التسجيل؟','هل تريد إلغاء جميع جرعات هذا اليوم؟','إلغاء',function(){
+              for(var j=0;j<dn;j++){if(isDoseLogged(mRef.id,dt,j))toggleDoseLog(mRef.id,dt,j,[]);}
+              showToast('↩️ تم إلغاء التسجيل');fillCalGrid(mRef,cRef);fillWeekList(mRef,cRef);renderHome();
+            });
+          }else{
+            for(var j=0;j<dn;j++){if(!isDoseLogged(mRef.id,dt,j))toggleDoseLog(mRef.id,dt,j,[]);}
+            showToast('✅ تم تسجيل جميع الجرعات');fillCalGrid(mRef,cRef);fillWeekList(mRef,cRef);renderHome();
+          }
+        });
+      })(date,med,col,n);
+    }
+    grid.appendChild(cell);
+  }
+  if(document.getElementById('sT'))document.getElementById('sT').textContent=tc;
+  if(document.getElementById('sM'))document.getElementById('sM').textContent=mc;
+  if(document.getElementById('sF'))document.getElementById('sF').textContent=fc;
+}
+function fillWeekList(med,col){
+  var list=document.getElementById('weekList');if(!list)return;
+  list.style.setProperty('--mc',col.c);list.innerHTML='';
+  for(var i=0;i<7;i++){
+    var date=new Date(TODAY);date.setDate(TODAY.getDate()+i);
+    var doses=getDayDoses(med,date),n=doses.length,isT=(i===0);
+    var taken=n?countTaken(med.id,date,n):0;
+    var wi=document.createElement('div');wi.className='wi';wi.style.setProperty('--mc',col.c);
+    var stCls,stTxt;
+    if(!n){stCls='nd';stTxt='لا جرعة';}
+    else if(taken===n){stCls='tk';stTxt='✓ مكتمل';}
+    else if(taken>0){stCls='pt';stTxt=taken+'/'+n+' ✓';}
+    else if(isT){stCls='ft';stTxt='⏳ اليوم';}
+    else{stCls='ft';stTxt='—';}
+    var headHtml='<div class="wi-head"><div class="wi-dot"></div><div class="wi-date"><strong>'+DAYS_FULL[date.getDay()]+'</strong><span>'+date.toLocaleDateString('ar-DZ',{day:'numeric',month:'long'})+'</span></div><span class="wi-status '+stCls+'">'+stTxt+'</span></div>';
+    var rowsHtml='';
+    if(n){
+      rowsHtml='<div class="wi-doses">';
+      doses.forEach(function(dose,di){
+        var logged=isDoseLogged(med.id,date,di);
+        rowsHtml+='<div class="wi-dose-row'+(logged?' taken':'')+'" data-mid="'+med.id+'" data-date="'+dk(date)+'" data-di="'+di+'" data-n="'+n+'" data-ist="'+(isT?1:0)+'">'+
+          '<span class="wi-dt">'+TIME_SHORT[dose.timeIdx]+'</span>'+
+          '<span class="wi-da">'+dose.amount+' '+med.unit+'</span>'+
+          '<span class="wi-dc '+(logged?'t':'f')+'">'+( logged?'✓ تم':'—')+'</span>'+
+          '</div>';
+      });
+      rowsHtml+='</div>';
+    }
+    wi.innerHTML=headHtml+rowsHtml;
+    if(isT&&n){
+      wi.querySelectorAll('.wi-dose-row').forEach(function(row){
+        row.addEventListener('click',function(){
+          var mid=this.getAttribute('data-mid'),di=parseInt(this.getAttribute('data-di')),dn=parseInt(this.getAttribute('data-n'));
+          toggleDoseLog(mid,TODAY,di,[]);
+          fillWeekList(med,col);fillCalGrid(med,col);renderHome();
+        });
+      });
+    }
+    list.appendChild(wi);
+  }
+}
+function prevMonth(){viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}renderCalTab();}
+function nextMonth(){viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}renderCalTab();}
+
+/* ══ MANAGE ══ */
+function renderManage(){
+  var meds=getMeds(),cont=document.getElementById('mngList');cont.innerHTML='';
+  if(!meds.length){cont.innerHTML='<div class="empty"><span class="ei">📋</span><p>لا توجد أدوية مضافة بعد.</p></div>';}
+  else{
+    meds.forEach(function(med){
+      var col=COLORS[med.colorIdx||0],card=document.createElement('div');
+      card.className='mng-card';card.style.setProperty('--mc',col.c);
+      var si='';if(med.stock!=null){var s=parseInt(med.stock)||0;si='<div class="mng-sub" style="color:'+(s<=7?'var(--red)':s<=15?'#d97b1a':'var(--muted)')+'">📦 '+s+' وحدة في المخزون</div>';}
+      card.innerHTML='<div class="mng-ico">'+med.icon+'</div><div class="mng-inf"><div class="mng-name">'+med.name+'</div><div class="mng-sub">'+schedLabel(med)+'</div>'+si+'</div><div class="mng-act"><button class="ebt edit" onclick="openEditMed(\''+med.id+'\')">✏️</button><button class="ebt del" onclick="deleteConfirm(\''+med.id+'\')">🗑️</button></div>';
+      cont.appendChild(card);
+    });
+  }
+  document.getElementById('darkT').checked=isDark();
+  var hp=!!gs_get('mt_pin',null);document.getElementById('pinT').checked=hp;document.getElementById('pinSetup').style.display=hp?'block':'none';
+}
+
+/* ══ FORM — Dose Entries ══ */
+function buildDoseEntries(listId,arr){
+  var l=document.getElementById(listId);if(!l)return;l.innerHTML='';
+  arr.forEach(function(de,i){
+    var row=document.createElement('div');row.className='de-row';
+    var opts=TIME_OPTS.map(function(t,ti){return '<option value="'+ti+'"'+(ti===de.timeIdx?' selected':'')+'>'+t+'</option>';}).join('');
+    row.innerHTML=
+      '<span class="de-num">'+['أولى','ثانية','ثالثة','رابعة','خامسة'][i]+'</span>'+
+      '<input type="number" class="de-inp" value="'+de.amount+'" min="0" step="0.5" placeholder="0" data-idx="'+i+'" data-list="'+listId+'">'+
+      '<select class="de-sel" data-idx="'+i+'" data-list="'+listId+'">'+opts+'</select>'+
+      (arr.length>1?'<button class="de-del" onclick="removeDoseEntry(\''+listId+'\','+i+')">✕</button>':'');
+    row.querySelector('.de-inp').addEventListener('input',function(){
+      var idx=parseInt(this.getAttribute('data-idx'));
+      getDoseArr(this.getAttribute('data-list'))[idx].amount=parseFloat(this.value)||0;
+    });
+    row.querySelector('.de-sel').addEventListener('change',function(){
+      var idx=parseInt(this.getAttribute('data-idx'));
+      getDoseArr(this.getAttribute('data-list'))[idx].timeIdx=parseInt(this.value)||0;
+    });
+    l.appendChild(row);
+  });
+}
+var _doseArrs={daily:null,wd:null,int:null};
+function getDoseArr(listId){
+  if(listId==='deListDaily')return _doseArrs.daily;
+  if(listId==='deListWd')return _doseArrs.wd;
+  if(listId==='deListInt')return _doseArrs.int;
+  return [];
+}
+function addDoseEntry(type){
+  var arr=type==='daily'?_doseArrs.daily:type==='wd'?_doseArrs.wd:_doseArrs.int;
+  if(arr.length>=5)return;
+  arr.push({amount:0,timeIdx:arr.length<TIME_OPTS.length?arr.length:0});
+  buildDoseEntries('deList'+({daily:'Daily',wd:'Wd',int:'Int'}[type]),arr);
+}
+function removeDoseEntry(listId,i){
+  var arr=getDoseArr(listId);if(arr.length<=1)return;arr.splice(i,1);buildDoseEntries(listId,arr);
+}
+
+/* ══ FORM — Main ══ */
+function openAddMed(){
+  editMedId=null;formIconSel=0;formColorSel=0;formSchedType='daily';
+  formWeekdays=[1,2,3,4,5];formCycleDoses=[100,75];
+  _doseArrs={daily:[{amount:0,timeIdx:0}],wd:[{amount:0,timeIdx:0}],int:[{amount:0,timeIdx:0}]};
+  document.getElementById('medSheetTitle').textContent='➕ إضافة دواء جديد';
+  document.getElementById('deleteMedBtn').style.display='none';
+  document.getElementById('fName').value='';document.getElementById('fUnit').value='mg';
+  document.getElementById('fCycleStart').value=dk(TODAY);document.getElementById('fCycleTime').value='0';
+  document.getElementById('fIntDays').value='2';document.getElementById('fIntStart').value=dk(TODAY);
+  document.getElementById('fInstr').value='';document.getElementById('fStock').value='';document.getElementById('fStockTot').value='30';
+  buildIconGrid();buildColorGrid();buildCycleItems();applyWeekdays();
+  buildDoseEntries('deListDaily',_doseArrs.daily);
+  buildDoseEntries('deListWd',_doseArrs.wd);
+  buildDoseEntries('deListInt',_doseArrs.int);
+  setSchedType('daily');
+  document.getElementById('medOv').classList.add('open');
+}
+function openEditMed(id){
+  var meds=getMeds(),med=meds.find(function(m){return m.id===id;});if(!med)return;
+  editMedId=id;formIconSel=Math.max(0,ICONS.indexOf(med.icon));formColorSel=med.colorIdx||0;
+  formSchedType=med.schedType||'daily';
+  formWeekdays=(med.weekdays||[1,2,3,4,5]).slice();
+  formCycleDoses=(med.cycleDoses||[100,75]).slice();
+  var dd=med.dailyDoses||[{amount:med.dose||0,timeIdx:med.timeIdx||0}];
+  _doseArrs={daily:JSON.parse(JSON.stringify(dd)),wd:JSON.parse(JSON.stringify(dd)),int:JSON.parse(JSON.stringify(dd))};
+  document.getElementById('medSheetTitle').textContent='✏️ تعديل — '+med.name;
+  document.getElementById('deleteMedBtn').style.display='block';
+  document.getElementById('fName').value=med.name||'';document.getElementById('fUnit').value=med.unit||'mg';
+  document.getElementById('fCycleStart').value=med.cycleStart||dk(TODAY);
+  document.getElementById('fCycleTime').value=med.cycleTimeIdx||0;
+  document.getElementById('fIntDays').value=med.intervalDays||2;
+  document.getElementById('fIntStart').value=med.intervalStart||dk(TODAY);
+  document.getElementById('fInstr').value=med.instructions||'';
+  document.getElementById('fStock').value=med.stock!=null?med.stock:'';
+  document.getElementById('fStockTot').value=med.stockTotal||30;
+  buildIconGrid();buildColorGrid();buildCycleItems();applyWeekdays();
+  buildDoseEntries('deListDaily',_doseArrs.daily);
+  buildDoseEntries('deListWd',_doseArrs.wd);
+  buildDoseEntries('deListInt',_doseArrs.int);
+  setSchedType(formSchedType);
+  document.getElementById('medOv').classList.add('open');
+}
+function closeMedSheet(){document.getElementById('medOv').classList.remove('open');}
+function buildIconGrid(){
+  var g=document.getElementById('iconGrid');g.innerHTML='';
+  ICONS.forEach(function(ic,i){var b=document.createElement('button');b.className='ic-opt'+(i===formIconSel?' sel':'');b.textContent=ic;b.onclick=(function(idx){return function(){formIconSel=idx;buildIconGrid();};})(i);g.appendChild(b);});
+}
+function buildColorGrid(){
+  var g=document.getElementById('colorGrid');g.innerHTML='';
+  COLORS.forEach(function(col,i){var b=document.createElement('button');b.className='co-opt'+(i===formColorSel?' sel':'');b.style.background=col.c;b.onclick=(function(idx){return function(){formColorSel=idx;buildColorGrid();};})(i);g.appendChild(b);});
+}
+function buildCycleItems(){
+  var l=document.getElementById('ciList');l.innerHTML='';
+  formCycleDoses.forEach(function(dose,i){
+    var row=document.createElement('div');row.className='ci-row';
+    row.innerHTML='<span class="ci-lbl">يوم '+(i+1)+'</span><input type="number" class="ci-inp" value="'+dose+'" min="0" step="0.5" data-idx="'+i+'">'+(formCycleDoses.length>1?'<button class="ci-del" onclick="removeCycleItem('+i+')">✕</button>':'');
+    row.querySelector('.ci-inp').addEventListener('input',function(){formCycleDoses[parseInt(this.getAttribute('data-idx'))]=parseFloat(this.value)||0;});
+    l.appendChild(row);
+  });
+}
+function addCycleItem(){if(formCycleDoses.length>=14)return;formCycleDoses.push(0);buildCycleItems();}
+function removeCycleItem(i){if(formCycleDoses.length<=1)return;formCycleDoses.splice(i,1);buildCycleItems();}
+function applyWeekdays(){document.querySelectorAll('.wd-btn').forEach(function(btn){btn.classList.toggle('sel',formWeekdays.indexOf(parseInt(btn.getAttribute('data-d')))>=0);});}
+function toggleWd(btn){var d=parseInt(btn.getAttribute('data-d')),i=formWeekdays.indexOf(d);if(i>=0)formWeekdays.splice(i,1);else formWeekdays.push(d);applyWeekdays();}
+function setSchedType(type){
+  formSchedType=type;
+  ['daily','cycle','weekdays','interval'].forEach(function(t){document.getElementById('sched-'+t).style.display=t===type?'block':'none';});
+  ['daily','cycle','weekdays','interval'].forEach(function(t,i){document.getElementById('stab'+i).classList.toggle('act',t===type);});
+}
+function saveMed(){
+  var name=document.getElementById('fName').value.trim();
+  if(!name){showToast('⚠️ أدخل اسم الدواء');return;}
+  if(formSchedType==='daily'&&!_doseArrs.daily.some(function(d){return d.amount>0;})){showToast('⚠️ أدخل الجرعة');return;}
+  if(formSchedType==='weekdays'&&!formWeekdays.length){showToast('⚠️ اختر يوماً واحداً على الأقل');return;}
+  if(formSchedType==='weekdays'&&!_doseArrs.wd.some(function(d){return d.amount>0;})){showToast('⚠️ أدخل الجرعة');return;}
+  if(formSchedType==='interval'&&(parseInt(document.getElementById('fIntDays').value)||0)<2){showToast('⚠️ الفترة 2 أيام أو أكثر');return;}
+  if(formSchedType==='interval'&&!_doseArrs.int.some(function(d){return d.amount>0;})){showToast('⚠️ أدخل الجرعة');return;}
+  if(formSchedType==='cycle'&&!formCycleDoses.length){showToast('⚠️ أضف أيام الدورة');return;}
+  var sv=document.getElementById('fStock').value;
+  var dd=formSchedType==='daily'?_doseArrs.daily:formSchedType==='weekdays'?_doseArrs.wd:_doseArrs.int;
+  var med={
+    id:editMedId||('m_'+Date.now()),name:name,icon:ICONS[formIconSel],colorIdx:formColorSel,
+    unit:document.getElementById('fUnit').value,instructions:document.getElementById('fInstr').value.trim(),
+    schedType:formSchedType,
+    dailyDoses:JSON.parse(JSON.stringify(dd)),
+    // cycle
+    cycleStart:document.getElementById('fCycleStart').value||dk(TODAY),
+    cycleDoses:formCycleDoses.slice(),cycleTimeIdx:parseInt(document.getElementById('fCycleTime').value)||0,
+    // weekdays
+    weekdays:formWeekdays.slice(),
+    // interval
+    intervalDays:parseInt(document.getElementById('fIntDays').value)||2,
+    intervalStart:document.getElementById('fIntStart').value||dk(TODAY),
+    stock:sv!==''?Math.max(0,parseInt(sv)||0):null,stockTotal:parseInt(document.getElementById('fStockTot').value)||30
+  };
+  var meds=getMeds();
+  if(editMedId){var i=meds.findIndex(function(m){return m.id===editMedId;});if(i>=0)meds[i]=med;else meds.push(med);}else{meds.push(med);}
+  saveMeds(meds);closeMedSheet();
+  showToast(editMedId?'✅ تم تعديل '+name:'✅ تمت إضافة '+name);
+  renderManage();renderHome();if(currentTab===1)renderCalTab();
+}
+function deleteConfirm(id){
+  var meds=getMeds(),med=meds.find(function(m){return m.id===id;});if(!med)return;
+  showConf('🗑️','حذف الدواء؟','سيتم حذف "'+med.name+'" وجميع سجلاته.','حذف',function(){
+    saveMeds(getMeds().filter(function(m){return m.id!==id;}));
+    var log=getLog();Object.keys(log).forEach(function(k){if(k.startsWith(id+'_'))delete log[k];});saveLog(log);
+    if(calMedId===id)calMedId=null;showToast('🗑️ تم حذف '+med.name);
+    renderManage();renderHome();if(currentTab===1)renderCalTab();
+  });
+}
+function deleteMedConfirm(){if(editMedId){closeMedSheet();setTimeout(function(){deleteConfirm(editMedId);},400);}}
+
+/* ══ Dark ══ */
+function isDark(){return document.documentElement.getAttribute('data-dark')==='1';}
+function applyDark(v){document.documentElement.setAttribute('data-dark',v?'1':'0');var tb=document.getElementById('themeBtn');if(tb)tb.textContent=v?'☀️':'🌙';var dt=document.getElementById('darkT');if(dt)dt.checked=!!v;}
+function toggleDark(){var v=!isDark();applyDark(v);gs_ss('mt_dark',v);}
+
+/* ══ PIN ══ */
+var pinBuf='';
+function initPin(){var pin=gs_get('mt_pin',null);if(pin){document.getElementById('pinScreen').style.display='flex';}else{showApp();}}
+function showApp(){document.getElementById('pinScreen').style.display='none';document.getElementById('mainApp').style.display='block';bootApp();}
+function pinIn(d){if(pinBuf.length>=4)return;pinBuf+=d;updatePinDots();if(pinBuf.length===4)setTimeout(checkPin,120);}
+function pinDel(){if(pinBuf.length>0){pinBuf=pinBuf.slice(0,-1);updatePinDots();}}
+function updatePinDots(err){for(var i=0;i<4;i++){var dot=document.getElementById('pd'+i);dot.className='ps-dot';if(i<pinBuf.length)dot.classList.add('fill');if(err)dot.classList.add('err');}}
+function checkPin(){var stored=gs_get('mt_pin',null);if(pinBuf===stored){showApp();}else{updatePinDots(true);pinBuf='';setTimeout(function(){updatePinDots();},900);}}
+function handlePinToggle(){var on=document.getElementById('pinT').checked;document.getElementById('pinSetup').style.display=on?'block':'none';if(!on){gs_ss('mt_pin',null);showToast('🔓 تم إيقاف قفل التطبيق');}}
+function savePin(){
+  var ids=['pd_0','pd_1','pd_2','pd_3'];
+  var d=ids.map(function(id){return (document.getElementById(id).value||'').replace(/\D/g,'');});
+  if(d.every(function(x){return x.length===1;})){gs_ss('mt_pin',d.join(''));ids.forEach(function(id){document.getElementById(id).value='';});showToast('🔒 تم حفظ كود PIN');}
+  else{showToast('⚠️ أكمل الأرقام الأربعة');}
+}
+function setupPinDigits(){
+  var ids=['pd_0','pd_1','pd_2','pd_3'];
+  ids.forEach(function(id,i){
+    var el=document.getElementById(id);if(!el)return;
+    el.addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(-1);if(this.value&&i<3)document.getElementById(ids[i+1]).focus();});
+    el.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!this.value&&i>0)document.getElementById(ids[i-1]).focus();});
+  });
+}
+
+/* ══ Confirm ══ */
+var confCb=null;
+function showConf(ico,title,msg,yesLabel,cb){confCb=cb;document.getElementById('confIco').textContent=ico;document.getElementById('confTitle').textContent=title;document.getElementById('confMsg').textContent=msg;document.getElementById('confYesBtn').textContent=yesLabel;document.getElementById('confOv').classList.add('open');}
+function closeConf(){confCb=null;document.getElementById('confOv').classList.remove('open');}
+function confirmYes(){if(typeof confCb==='function')confCb();closeConf();}
+
+/* ══ Toast ══ */
+var toastTm=null;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTm);toastTm=setTimeout(function(){t.classList.remove('show');},2500);}
+
+/* ══ Pill animation ══ */
+function animPills(refEl){var r=refEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(var i=0;i<5;i++){(function(idx){setTimeout(function(){var el=document.createElement('div');el.className='pill-fly';el.textContent='💊';el.style.left=(cx+(Math.random()-.5)*60)+'px';el.style.top=cy+'px';el.style.animationDuration=(1.2+Math.random()*.5)+'s';document.body.appendChild(el);setTimeout(function(){el.remove();},2000);},idx*70);})(i);}}
+
+/* ══ Boot ══ */
+function bootApp(){applyDark(gs_get('mt_dark',window.matchMedia('(prefers-color-scheme:dark)').matches));setupPinDigits();renderHome();}
+window.addEventListener('DOMContentLoaded',function(){initPin();});
+</script>
+</body>
+</html>
